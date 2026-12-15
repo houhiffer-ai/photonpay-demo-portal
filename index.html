@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhotonPay Demo Portal（演示环境）</title>
+<style>
+  body{margin:0;font-family:Arial,"Microsoft YaHei",sans-serif;background:#f4f6fa;color:#1f2329}
+  header{background:#1f3a68;color:#fff;padding:14px 32px;display:flex;justify-content:space-between;align-items:center}
+  header b{font-size:18px} header span{font-size:13px;opacity:.85}
+  .demo{background:#fff4e0;color:#8a5a00;font-size:12px;text-align:center;padding:6px}
+  main{max-width:980px;margin:28px auto;padding:0 20px}
+  .switch a{color:#fff;margin-left:14px;font-size:13px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+  .card{background:#fff;border-radius:10px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .card small{color:#6b7280} .card div{font-size:22px;font-weight:700;margin-top:6px}
+  table{width:100%;background:#fff;border-radius:10px;border-collapse:collapse;overflow:hidden}
+  th,td{padding:12px 14px;text-align:left;font-size:14px;border-bottom:1px solid #eef0f3}
+  th{background:#f8f9fb;color:#6b7280;font-weight:600}
+  .tag{padding:2px 8px;border-radius:6px;font-size:12px}
+  .warn{background:#fdecea;color:#b42318} .ok{background:#e7f6ec;color:#1e7b3a}
+</style>
+</head>
+<body>
+<div class="demo">演示环境 · 页面与数据均为虚构，仅用于客服平台选型演示</div>
+<header>
+  <div><b>PhotonPay Demo Portal</b> <span id="who"></span></div>
+  <div class="switch">切换演示身份：<a href="?u=cn">陈晓（中文）</a><a href="?u=en">Aisha（English）</a><a href="?u=staff">BD E（员工门户）</a></div>
+</header>
+<main id="main"></main>
+
+<script>
+  
+  var USERS = {
+    cn: { user_id:"PP-CN-100231", email:"askada@dkmeco.com.sg", name:"陈晓", lang:"zh-CN",
+          company:"深圳澜明贸易有限公司", user_type:"customer", tier:"VIP",
+          balance:"USD 86,420.15", frozen:"USD 12,500.00", kyc:"已通过",
+          txns:[["TXN-20261208-8842","2026-12-08","入账 · Amazon US","USD 12,500.00","风控审核中","warn"],
+                ["TXN-20261205-7710","2026-12-05","提现至国内账户","USD 20,000.00","已到账","ok"],
+                ["TXN-20261201-6631","2026-12-01","入账 · Walmart","USD 8,930.40","已入账","ok"]] },
+    en: { user_id:"PP-MY-200418", email:"aisha@demo-klge.test", name:"Aisha Rahman", lang:"en",
+          company:"KL Global Exports Sdn Bhd", user_type:"customer", tier:"Standard",
+          balance:"USD 14,208.00", frozen:"USD 0.00", kyc:"Documents required",
+          txns:[["TXN-20261211-1207","2026-12-11","Inbound · Shopify","USD 3,200.00","Credited","ok"],
+                ["TXN-20261203-0988","2026-12-03","Payout to MYR account","USD 5,000.00","Completed","ok"]] },
+    staff:{ user_id:"PP-STAFF-0007", email:"houhiffer+bd@gmail.com", name:"BD E", lang:"zh-CN",
+          company:"PhotonPay 内部", user_type:"employee" }
+  };
+
+
+  // 其余演示客户：?u=PP-CN-100302 等，用于给报表造数据
+  [["PP-CN-100302","linhao@demo-hx.test","林浩","zh-CN"],["PP-CN-100355","zhoujie@demo-yq.test","周婕","zh-CN"],
+   ["PP-HK-300120","kenny@demo-hkt.test","Kenny Wong","en"],["PP-US-400077","emily@demo-oak.test","Emily Carter","en"],
+   ["PP-CN-100410","wuyue@demo-xm.test","吴越","zh-CN"],["PP-CN-100488","zhangqi@demo-sz.test","张琦","zh-CN"],
+   ["PP-MY-200533","farid@demo-pen.test","Farid Hassan","en"],["PP-CN-100519","chenlu@demo-nb.test","陈璐","zh-CN"],
+   ["PP-US-400102","james@demo-blue.test","James Miller","en"]].forEach(function(r){
+     USERS[r[0]] = { user_id:r[0], email:r[1], name:r[2], lang:r[3], company:"Demo Merchant", user_type:"customer",
+       balance:"—", frozen:"—", kyc:"—", txns:[] };
+  });
+
+  var key = (new URLSearchParams(location.search).get("u")) || "cn";
+  var u = USERS[key] || USERS.cn;
+  var zh = u.lang === "zh-CN";
+  document.getElementById("who").textContent = (zh ? "已登录：" : "Signed in: ") + u.name + " · " + u.company;
+
+  var m = document.getElementById("main");
+  if (u.user_type === "employee") {
+    m.innerHTML = '<h2>员工门户</h2><div class="card">请在 PhotonPay 帮助中心登录后提交「内部支持请求」表单，并在「我的请求」中查看处理进度。</div>';
+  } else {
+    var rows = u.txns.map(function(t){return '<tr><td>'+t[0]+'</td><td>'+t[1]+'</td><td>'+t[2]+'</td><td>'+t[3]+'</td><td><span class="tag '+t[5]+'">'+t[4]+'</span></td></tr>';}).join("");
+    m.innerHTML = '<h2>'+(zh?'账户概览':'Account overview')+'</h2>'+
+      '<div class="cards"><div class="card"><small>'+(zh?'可用余额':'Available balance')+'</small><div>'+u.balance+'</div></div>'+
+      '<div class="card"><small>'+(zh?'冻结金额':'On hold')+'</small><div>'+u.frozen+'</div></div>'+
+      '<div class="card"><small>'+(zh?'KYC 状态':'KYC status')+'</small><div>'+u.kyc+'</div></div></div>'+
+      '<h3>'+(zh?'最近交易':'Recent transactions')+'</h3><table><tr><th>'+(zh?'交易号':'Txn ID')+'</th><th>'+(zh?'日期':'Date')+'</th><th>'+(zh?'类型':'Type')+'</th><th>'+(zh?'金额':'Amount')+'</th><th>'+(zh?'状态':'Status')+'</th></tr>'+rows+'</table>';
+  }
+
+  // ====== Zendesk Web Widget：登录态通过 JWT 传入 ======
+  // 把 node zendesk_gen_jwt.js 输出的两行 token 粘贴到这里
+  var TOKENS = {
+    cn: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFwcF82YjIwYzRhN2FlYTU5YTk5MzgxMTFmNzkifQ.eyJleHRlcm5hbF9pZCI6IlBQLUNOLTEwMDIzMSIsImVtYWlsIjoiYXNrYWRhQGRrbWVjby5jb20uc2ciLCJuYW1lIjoi6ZmI5pmTIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInNjb3BlIjoidXNlciIsImV4cCI6MTc5OTkwMTc5NX0.i0W_BgJrafHxfsAn0fnyyXcwCCr80Wp_tJah28ERI1Y",
+    en: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFwcF82YjIwYzRhN2FlYTU5YTk5MzgxMTFmNzkifQ.eyJleHRlcm5hbF9pZCI6IlBQLU1ZLTIwMDQxOCIsImVtYWlsIjoiYWlzaGFAZGVtby1rbGdlLnRlc3QiLCJuYW1lIjoiQWlzaGEgUmFobWFuIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInNjb3BlIjoidXNlciIsImV4cCI6MTc5OTkwMTc5NX0.wXX2Chd1B2Xv30j35pueVsPHLzqDXNhmecQ6usKEZH4"
+  };
+</script>
+<!-- 把下面一行换成 Admin Center › Channels › Messaging 里复制的 Web Widget 代码 -->
+<script id="ze-snippet" src="https://static.zdassets.com/ekr/snippet.js?key=00bece02-befb-400c-8866-e3ce5c3bb7da"></script>
+<script>
+  zE("messenger:set", "locale", u.lang === "zh-CN" ? "zh-cn" : "en-us");
+  if (TOKENS[key]) {
+    zE("messenger", "loginUser", function (callback) { callback(TOKENS[key]); });
+  } else {
+    zE("messenger", "logoutUser");
+  }
+  // 员工身份不嵌入登录，BD E 走 Help Center 提单（第 7 幕）
+</script>
+</body>
+</html>
