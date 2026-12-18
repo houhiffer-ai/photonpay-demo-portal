@@ -61,6 +61,7 @@
   var key = (new URLSearchParams(location.search).get("u")) || "cn";
   var u = USERS[key] || USERS.cn;
   var zh = u.lang === "zh-CN";
+  document.documentElement.lang = zh ? "zh-CN" : "en";
   document.getElementById("who").textContent = (zh ? "已登录：" : "Signed in: ") + u.name + " · " + u.company;
 
   var m = document.getElementById("main");
@@ -85,7 +86,8 @@
 <!-- 把下面一行换成 Admin Center › Channels › Messaging 里复制的 Web Widget 代码 -->
 <script id="ze-snippet" src="https://static.zdassets.com/ekr/snippet.js?key=00bece02-befb-400c-8866-e3ce5c3bb7da"></script>
 <script>
-  zE("messenger:set", "locale", u.lang === "zh-CN" ? "zh-cn" : "en-us");
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  zE("messenger:set", "locale", zh ? "zh-CN" : "en-US");
   if (TOKENS[key]) {
     zE("messenger", "loginUser", function (callback) { callback(TOKENS[key]); });
   } else {
